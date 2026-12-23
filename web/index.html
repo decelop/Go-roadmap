@@ -5,6 +5,172 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Go Backend Roadmap — от нуля до Middle</title>
   <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    .hero-cover {
+      position: relative;
+      overflow: hidden;
+      min-height: 520px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      background: #0a0e17;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('/static/img/cover.jpg');
+      background-size: cover;
+      background-position: center 30%;
+      filter: brightness(0.45) contrast(1.05) saturate(1.1);
+      transform: scale(1.05);
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(8, 12, 22, 0.92) 0%, rgba(8, 12, 22, 0.75) 42%, rgba(8, 12, 22, 0.35) 100%),
+        linear-gradient(180deg, rgba(8, 12, 22, 0.2) 0%, rgba(8, 12, 22, 0.85) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 72px 0;
+      max-width: 620px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(0, 173, 216, 0.15);
+      border: 1px solid rgba(0, 173, 216, 0.4);
+      color: #7dd3fc;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      backdrop-filter: blur(6px);
+    }
+
+    .hero-badge::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #00add8;
+      box-shadow: 0 0 10px #00add8;
+    }
+
+    .hero-cover h1 {
+      font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+      line-height: 1.12;
+      margin-bottom: 18px;
+      letter-spacing: -0.03em;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .hero-cover h1 span {
+      background: linear-gradient(90deg, #00add8, #60a5fa);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-cover p {
+      color: #c5c9d6;
+      font-size: 1.12rem;
+      line-height: 1.65;
+      margin-bottom: 30px;
+      max-width: 480px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+    }
+
+    .hero-stat strong {
+      display: block;
+      font-size: 1.35rem;
+      color: #fff;
+    }
+
+    .hero-stat span {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .portrait-card {
+      position: absolute;
+      right: 4%;
+      bottom: 8%;
+      z-index: 3;
+      width: min(220px, 28vw);
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid rgba(0, 173, 216, 0.35);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.55),
+        0 0 0 6px rgba(0, 173, 216, 0.08);
+      background: #111;
+    }
+
+    .portrait-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+      object-fit: cover;
+    }
+
+    .portrait-label {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(8, 12, 22, 0.8);
+      color: #7dd3fc;
+      font-size: 0.75rem;
+      font-weight: 600;
+      backdrop-filter: blur(6px);
+    }
+
+    @media (max-width: 900px) {
+      .portrait-card {
+        display: none;
+      }
+      .hero-content {
+        max-width: 100%;
+        text-align: center;
+        margin: 0 auto;
+      }
+      .hero-cover p {
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .hero-actions,
+      .hero-stats {
+        justify-content: center;
+      }
+      .hero-overlay {
+        background:
+          linear-gradient(180deg, rgba(8, 12, 22, 0.55) 0%, rgba(8, 12, 22, 0.9) 100%);
+      }
+    }
+  </style>
 </head>
 <body>
   <nav class="navbar">
@@ -18,15 +184,48 @@
     </div>
   </nav>
 
-  <section class="hero">
-    <div class="container">
-      <h1>Backend на <span>Go</span><br>от нуля до Middle</h1>
-      <p>Структурированный roadmap, видео с таймкодами, практические задания и встроенный редактор кода — всё в одном месте.</p>
-      <a href="/roadmap" class="btn btn-primary">Начать обучение →</a>
+  <section class="hero-cover">
+    <div class="hero-bg"></div>
+    <div class="hero-overlay"></div>
+
+    <div class="container" style="position: relative; width: 100%;">
+      <div class="hero-content">
+        <div class="hero-badge">Backend на Go • полный путь</div>
+        <h1>От первой строки<br>до <span>продакшн</span>-бэкенда</h1>
+        <p>
+          Roadmap с видео по таймкодам, домашние задания к каждой теме
+          и встроенный редактор кода — учись по шагам, без хаоса.
+        </p>
+        <div class="hero-actions">
+          <a href="/roadmap" class="btn btn-primary">Открыть roadmap →</a>
+          <a href="/login" class="btn" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); color: #fff;">
+            Войти в кабинет
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <strong>3</strong>
+            <span>части курса</span>
+          </div>
+          <div class="hero-stat">
+            <strong>40+</strong>
+            <span>тем с видео</span>
+          </div>
+          <div class="hero-stat">
+            <strong>ДЗ</strong>
+            <span>к каждой теме</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="portrait-card">
+      <img src="/static/img/cover.jpg" alt="Go mentor">
+      <div class="portrait-label">Go Roadmap</div>
     </div>
   </section>
 
-  <div class="container">
+  <div class="container" style="padding: 48px 0 60px;">
     <div class="cards">
       <div class="card">
         <h3>Часть 1 — Основы</h3>
