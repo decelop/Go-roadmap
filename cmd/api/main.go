@@ -9,14 +9,15 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/gin-gonic/gin"
-	"github.com/jackc/pgx/v5/pgxpool"
 	"go-roadmap-platform/internal/config"
 	"go-roadmap-platform/internal/handler"
 	"go-roadmap-platform/internal/middleware"
 	"go-roadmap-platform/internal/repository"
 	"go-roadmap-platform/internal/service"
 	"go-roadmap-platform/pkg/jwt"
+
+	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func main() {
@@ -25,7 +26,6 @@ func main() {
 		log.Fatal("config load:", err)
 	}
 
-	// Подключение к PostgreSQL
 	ctx := context.Background()
 	pool, err := pgxpool.New(ctx, cfg.DSN())
 	if err != nil {
@@ -38,30 +38,24 @@ func main() {
 	}
 	log.Println("Connected to PostgreSQL")
 
-	// JWT
 	tokenManager := jwt.NewManager(cfg.JWTSecret, cfg.JWTAccessTTLMinutes, cfg.JWTRefreshTTLDays)
 
-	// Repositories
 	userRepo := repository.NewUserRepository(pool)
 	roadmapRepo := repository.NewRoadmapRepository(pool)
 	progressRepo := repository.NewProgressRepository(pool)
 
-	// Services
 	authService := service.NewAuthService(userRepo, tokenManager)
 	roadmapService := service.NewRoadmapService(roadmapRepo, progressRepo)
 	progressService := service.NewProgressService(progressRepo)
 	codeService := service.NewCodeExecutionService(cfg.CodeTimeoutSeconds)
 
-	// Handlers
 	authHandler := handler.NewAuthHandler(authService)
 	roadmapHandler := handler.NewRoadmapHandler(roadmapService)
 	progressHandler := handler.NewProgressHandler(progressService)
 	codeHandler := handler.NewCodeHandler(codeService)
 
-	// Router
 	r := gin.Default()
 
-	// Раздача статики (простой фронтенд)
 	r.Static("/static", "./web/static")
 	r.StaticFile("/", "./web/index.html")
 	r.StaticFile("/login", "./web/login.html")
@@ -69,7 +63,6 @@ func main() {
 	r.StaticFile("/topic", "./web/topic.html")
 	r.StaticFile("/dashboard", "./web/dashboard.html")
 
-	// CORS
 	r.Use(func(c *gin.Context) {
 		c.Header("Access-Control-Allow-Origin", "*")
 		c.Header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
@@ -83,18 +76,15 @@ func main() {
 
 	api := r.Group("/api/v1")
 	{
-		// Публичные
+
 		api.POST("/auth/register", authHandler.Register)
 		api.POST("/auth/login", authHandler.Login)
 
-		// Roadmap можно смотреть и без авторизации
 		api.GET("/roadmap", roadmapHandler.GetRoadmap)
 		api.GET("/topics/:id", roadmapHandler.GetTopic)
 
-		// Запуск кода
 		api.POST("/code/run", codeHandler.Run)
 
-		// Защищённые
 		auth := api.Group("")
 		auth.Use(middleware.Auth(tokenManager))
 		{
@@ -104,12 +94,10 @@ func main() {
 		}
 	}
 
-	// Health
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"status": "ok"})
 	})
 
-	// Запуск сервера с graceful shutdown
 	srv := &http.Server{
 		Addr:    ":" + cfg.AppPort,
 		Handler: r,
@@ -123,7 +111,6 @@ func main() {
 		}
 	}()
 
-	// Ожидание сигнала
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 	<-quit

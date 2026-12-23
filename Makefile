@@ -13,7 +13,7 @@ docker-up:
 docker-down:
 	docker compose down
 
-# Миграции через контейнер — без конфликта портов с локальным Postgres
+
 migrate-up:
 	docker exec -i go_roadmap_db psql -U postgres -d go_roadmap < migrations/000001_init.up.sql
 

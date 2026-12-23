@@ -25,7 +25,7 @@ type Topic struct {
 	Description      string    `json:"description"`
 	IsPractical      bool      `json:"is_practical"`
 	Tasks            []Task    `json:"tasks,omitempty"`
-	Completed        bool      `json:"completed,omitempty"` // заполняется для текущего пользователя
+	Completed        bool      `json:"completed,omitempty"`
 }
 
 type Task struct {

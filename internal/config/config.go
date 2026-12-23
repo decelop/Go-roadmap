@@ -8,28 +8,27 @@ import (
 )
 
 type Config struct {
-	AppPort              string
-	AppEnv               string
-	DBHost               string
-	DBPort               string
-	DBUser               string
-	DBPassword           string
-	DBName               string
-	DBSSLMode            string
-	JWTSecret            string
-	JWTAccessTTLMinutes  int
-	JWTRefreshTTLDays    int
-	CodeTimeoutSeconds   int
-	CodeMemoryLimitMB    int
+	AppPort             string
+	AppEnv              string
+	DBHost              string
+	DBPort              string
+	DBUser              string
+	DBPassword          string
+	DBName              string
+	DBSSLMode           string
+	JWTSecret           string
+	JWTAccessTTLMinutes int
+	JWTRefreshTTLDays   int
+	CodeTimeoutSeconds  int
+	CodeMemoryLimitMB   int
 }
 
 func Load() (*Config, error) {
-	// Пытаемся загрузить .env (игнорируем ошибку, если файла нет)
+
 	_ = godotenv.Load()
 	_ = godotenv.Load("configs/.env")
 	_ = godotenv.Load("configs/config.example.env")
 
-	// Render и другие PaaS задают PORT — берём его, если APP_PORT не задан явно
 	appPort := getEnv("APP_PORT", "")
 	if appPort == "" {
 		appPort = getEnv("PORT", "8080")

@@ -26,28 +26,23 @@ type RunResult struct {
 	Error    string `json:"error,omitempty"`
 }
 
-// RunGoCode выполняет переданный Go-код в временной директории с таймаутом.
-// Это упрощённая песочница (для учебного проекта). В продакшене лучше использовать Docker.
 func (s *CodeExecutionService) RunGoCode(ctx context.Context, code string) (*RunResult, error) {
-	// Создаём временную директорию
+
 	tmpDir, err := os.MkdirTemp("", "go-run-*")
 	if err != nil {
 		return nil, fmt.Errorf("create temp dir: %w", err)
 	}
 	defer os.RemoveAll(tmpDir)
 
-	// Записываем код в main.go
 	mainFile := filepath.Join(tmpDir, "main.go")
 	if err := os.WriteFile(mainFile, []byte(code), 0644); err != nil {
 		return nil, fmt.Errorf("write code: %w", err)
 	}
 
-	// Создаём контекст с таймаутом
 	timeout := time.Duration(s.TimeoutSeconds) * time.Second
 	runCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
-	// Запускаем go run
 	cmd := exec.CommandContext(runCtx, "go", "run", mainFile)
 	cmd.Dir = tmpDir
 

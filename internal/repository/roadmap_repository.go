@@ -3,9 +3,10 @@ package repository
 import (
 	"context"
 
+	"go-roadmap-platform/internal/domain"
+
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"go-roadmap-platform/internal/domain"
 )
 
 type roadmapRepo struct {
@@ -26,8 +27,7 @@ func (r *roadmapRepo) GetAllPartsWithTopics(ctx context.Context) ([]domain.Part,
 	defer rows.Close()
 
 	var parts []domain.Part
-	// Сначала собираем все части, потом строим map —
-	// нельзя брать указатели на элементы слайса во время append (переаллокация ломает указатели)
+
 	for rows.Next() {
 		var p domain.Part
 		if err := rows.Scan(&p.ID, &p.Title, &p.OrderNum, &p.VideoURL, &p.Description); err != nil {
@@ -42,7 +42,6 @@ func (r *roadmapRepo) GetAllPartsWithTopics(ctx context.Context) ([]domain.Part,
 		partMap[parts[i].ID] = &parts[i]
 	}
 
-	// Получаем темы
 	topicsQuery := `
 		SELECT id, part_id, title, video_url, timestamp_seconds, order_num, description, is_practical
 		FROM topics ORDER BY order_num`
