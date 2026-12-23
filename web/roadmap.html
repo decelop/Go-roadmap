@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roadmap — Go Backend</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">Go<span>Roadmap</span></a>
+      <div class="nav-links">
+        <a href="/roadmap" class="active">Roadmap</a>
+        <a href="/dashboard">Кабинет</a>
+        <a href="/login" id="auth-link">Войти</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container" style="padding-top: 32px; padding-bottom: 60px;">
+    <h1 style="margin-bottom: 8px;">Roadmap Backend на Go</h1>
+    <p style="color: var(--text-muted); margin-bottom: 32px;">От основ языка до продакшн-технологий. Каждая тема — видео с нужного момента.</p>
+
+    <div id="roadmap-content">
+      <p style="color: var(--text-muted);">Загрузка...</p>
+    </div>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script>
+    if (isLoggedIn()) {
+      const link = document.getElementById('auth-link');
+      link.textContent = 'Выйти';
+      link.href = '#';
+      link.onclick = () => { clearAuth(); location.reload(); };
+    }
+
+    async function loadRoadmap() {
+      try {
+        const data = await getRoadmap();
+        const container = document.getElementById('roadmap-content');
+        container.innerHTML = '';
+
+        const parts = data.parts || [];
+        parts.forEach((part) => {
+          const topics = part.topics || [];
+          const completedCount = topics.filter(t => t.completed).length;
+          const total = topics.length;
+          const percent = total ? Math.round(completedCount / total * 100) : 0;
+
+          const partEl = document.createElement('div');
+          partEl.className = 'part';
+          partEl.innerHTML = `
+            <div class="part-header" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'block' : 'none'">
+              <h2>${part.title}</h2>
+              <span style="color: var(--text-muted); font-size: 0.9rem;">${completedCount}/${total} (${percent}%)</span>
+            </div>
+            <div class="part-body">
+              <div class="progress-bar" style="margin: 12px 0 16px;">
+                <div class="fill" style="width: ${percent}%"></div>
+              </div>
+              ${topics.map(t => `
+                <div class="topic-item ${t.completed ? 'completed' : ''}">
+                  <div class="check">${t.completed ? '✓' : ''}</div>
+                  <a href="/topic?id=${t.id}">${t.title}</a>
+                  <span class="topic-meta">
+                    <a href="${t.video_url}" target="_blank" style="color: var(--primary);">▶ видео</a>
+                  </span>
+                </div>
+              `).join('')}
+            </div>
+          `;
+          container.appendChild(partEl);
+        });
+      } catch (e) {
+        document.getElementById('roadmap-content').innerHTML = `<p style="color:#ef4444">${e.message}</p>`;
+      }
+    }
+
+    loadRoadmap();
+  </script>
+</body>
+</html>

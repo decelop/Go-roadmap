@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тема — Go Roadmap</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/loader.min.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">Go<span>Roadmap</span></a>
+      <div class="nav-links">
+        <a href="/roadmap">Roadmap</a>
+        <a href="/dashboard">Кабинет</a>
+        <a href="/login" id="auth-link">Войти</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container" style="padding-top: 28px; padding-bottom: 60px;">
+    <a href="/roadmap" style="color: var(--text-muted); font-size: 0.9rem;">← Назад к roadmap</a>
+    <h1 id="topic-title" style="margin: 12px 0 8px;">Загрузка...</h1>
+    <p id="topic-desc" style="color: var(--text-muted); margin-bottom: 20px;"></p>
+
+    <div class="topic-layout">
+      <!-- Левая колонка: видео + задания -->
+      <div>
+        <div class="video-wrapper" id="video-container">
+          <!-- iframe будет вставлен сюда -->
+        </div>
+
+        <div style="margin-top: 20px;">
+          <button class="btn btn-success" id="btn-complete" onclick="markComplete()" style="display:none">
+            ✓ Отметить тему пройденной
+          </button>
+        </div>
+
+        <div class="tasks-list" id="tasks-list"></div>
+      </div>
+
+      <!-- Правая колонка: редактор -->
+      <div class="editor-section">
+        <div class="editor-toolbar">
+          <span style="font-weight: 600;">Редактор Go</span>
+          <button class="btn btn-primary" onclick="runCodeBtn()">▶ Запустить</button>
+        </div>
+        <div id="editor"></div>
+        <div class="output" id="output">Результат выполнения появится здесь...</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script>
+    if (isLoggedIn()) {
+      const link = document.getElementById('auth-link');
+      link.textContent = 'Выйти';
+      link.href = '#';
+      link.onclick = () => { clearAuth(); location.reload(); };
+    }
+
+    const params = new URLSearchParams(location.search);
+    const topicId = params.get('id');
+    let editor;
+    let currentTopic = null;
+
+    // Monaco Editor
+    require.config({ paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs' } });
+    require(['vs/editor/editor.main'], function () {
+      editor = monaco.editor.create(document.getElementById('editor'), {
+        value: `package main\n\nimport "fmt"\n\nfunc main() {\n\tfmt.Println("Hello, Go!")\n}\n`,
+        language: 'go',
+        theme: 'vs-dark',
+        fontSize: 14,
+        minimap: { enabled: false },
+        automaticLayout: true,
+      });
+    });
+
+    async function loadTopic() {
+      if (!topicId) {
+        document.getElementById('topic-title').textContent = 'Тема не найдена';
+        return;
+      }
+      try {
+        currentTopic = await getTopic(topicId);
+        document.getElementById('topic-title').textContent = currentTopic.title;
+        document.getElementById('topic-desc').textContent = currentTopic.description || '';
+
+        // Видео
+        const videoId = extractYoutubeId(currentTopic.video_url);
+        const start = currentTopic.timestamp_seconds || 0;
+        if (videoId) {
+          document.getElementById('video-container').innerHTML = `
+            <iframe src="https://www.youtube.com/embed/${videoId}?start=${start}"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen></iframe>`;
+        }
+
+        // Кнопка завершения
+        if (isLoggedIn()) {
+          const btn = document.getElementById('btn-complete');
+          btn.style.display = 'inline-flex';
+          if (currentTopic.completed) {
+            btn.textContent = '✓ Тема пройдена';
+            btn.disabled = true;
+            btn.style.opacity = '0.7';
+          }
+        }
+
+        // Домашние задания (сразу после темы / видео)
+        const tasksEl = document.getElementById('tasks-list');
+        if (currentTopic.tasks && currentTopic.tasks.length) {
+          tasksEl.innerHTML = '<h3 style="margin:20px 0 12px;">Домашние задания</h3>' +
+            currentTopic.tasks.map((t, i) => `
+              <div class="task-item">
+                <div class="check" style="margin-top:2px">${t.completed ? '✓' : (i + 1)}</div>
+                <div>
+                  <strong>${t.title}</strong>
+                  <p style="color:var(--text-muted);font-size:0.9rem;margin-top:4px;white-space:pre-wrap">${t.description || ''}</p>
+                </div>
+              </div>
+            `).join('');
+        } else {
+          tasksEl.innerHTML = '';
+        }
+      } catch (e) {
+        document.getElementById('topic-title').textContent = 'Ошибка: ' + e.message;
+      }
+    }
+
+    function extractYoutubeId(url) {
+      if (!url) return null;
+      const m = url.match(/(?:youtu\.be\/|v=)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    async function markComplete() {
+      try {
+        await completeTopic(topicId);
+        document.getElementById('btn-complete').textContent = '✓ Тема пройдена';
+        document.getElementById('btn-complete').disabled = true;
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    async function runCodeBtn() {
+      if (!editor) return;
+      const code = editor.getValue();
+      const output = document.getElementById('output');
+      output.textContent = 'Выполнение...';
+      try {
+        const result = await runCode(code);
+        let text = '';
+        if (result.stdout) text += result.stdout;
+        if (result.stderr) text += (text ? '\n' : '') + result.stderr;
+        if (result.timed_out) text += '\n[таймаут]';
+        if (result.error) text += '\n[ошибка] ' + result.error;
+        output.textContent = text || '(пусто)';
+      } catch (e) {
+        output.textContent = 'Ошибка: ' + e.message;
+      }
+    }
+
+    loadTopic();
+  </script>
+</body>
+</html>

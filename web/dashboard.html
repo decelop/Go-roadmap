@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Кабинет — Go Roadmap</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">Go<span>Roadmap</span></a>
+      <div class="nav-links">
+        <a href="/roadmap">Roadmap</a>
+        <a href="/dashboard" class="active">Кабинет</a>
+        <a href="#" id="auth-link" onclick="clearAuth();location.href='/'">Выйти</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container" style="padding-top: 32px; padding-bottom: 60px;">
+    <h1 id="greeting">Личный кабинет</h1>
+    <p style="color: var(--text-muted); margin-bottom: 8px;">Твой прогресс по изучению Go</p>
+
+    <div class="stats" id="stats">
+      <div class="stat-card"><div class="number">—</div><div class="label">Загрузка...</div></div>
+    </div>
+
+    <div style="margin-top: 32px;">
+      <a href="/roadmap" class="btn btn-primary">Продолжить обучение →</a>
+    </div>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script>
+    if (!isLoggedIn()) {
+      location.href = '/login';
+    }
+
+    const user = getUser();
+    if (user) {
+      document.getElementById('greeting').textContent = `Привет, ${user.name}!`;
+    }
+
+    async function loadStats() {
+      try {
+        const s = await getProgressSummary();
+        document.getElementById('stats').innerHTML = `
+          <div class="stat-card">
+            <div class="number">${Math.round(s.percent)}%</div>
+            <div class="label">Общий прогресс</div>
+          </div>
+          <div class="stat-card">
+            <div class="number">${s.completed_topics}</div>
+            <div class="label">Тем пройдено</div>
+          </div>
+          <div class="stat-card">
+            <div class="number">${s.total_topics}</div>
+            <div class="label">Всего тем</div>
+          </div>
+          <div class="stat-card">
+            <div class="number">${s.completed_tasks}</div>
+            <div class="label">Заданий выполнено</div>
+          </div>
+        `;
+      } catch (e) {
+        document.getElementById('stats').innerHTML = `<p style="color:#ef4444">${e.message}</p>`;
+      }
+    }
+
+    loadStats();
+  </script>
+</body>
+</html>
