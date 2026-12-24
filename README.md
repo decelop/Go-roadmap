@@ -110,4 +110,4 @@ go-roadmap-platform/
 └── README.md
 ```
 
-Удачи с проектом!
+
